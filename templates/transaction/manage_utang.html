@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Kelola Utang - Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="fas fa-credit-card"></i> Kelola Utang Member</h2>
+    
+    <div class="table-responsive">
+        <table class="table table-hover table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Nama Member</th>
+                    <th class="text-end">Total Hutang</th>
+                    <th class="text-end">Sudah Dibayar</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><strong>{{ member.get_full_name }}</strong></td>
+                    <td class="text-end"><span class="badge bg-danger">Rp {{ member.profile.total_debt|floatformat:0 }}</span></td>
+                    <td class="text-end"><span class="badge bg-success">Rp {{ member.profile.total_paid|floatformat:0 }}</span></td>
+                    <td>
+                        {% if member.profile.total_debt == 0 %}
+                            <span class="badge bg-success">✅ LUNAS</span>
+                        {% else %}
+                            <span class="badge bg-danger">⏳ BELUM LUNAS</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'transaction:bayar_utang_akumulatif' member.id %}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-money-bill"></i> Bayar
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-5">✅ Tidak ada member yang berutang</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

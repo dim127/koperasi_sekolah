@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - Koperasi Digital{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Breadcrumb -->
+    <nav class="flex mb-6 text-sm">
+        <a href="{% url 'home' %}" class="text-indigo-600 hover:text-indigo-800">
+            <i class="fas fa-home"></i> Beranda
+        </a>
+        <span class="mx-2 text-gray-500">/</span>
+        <a href="{% url 'products:list' %}" class="text-indigo-600 hover:text-indigo-800">Produk</a>
+        <span class="mx-2 text-gray-500">/</span>
+        <span class="text-gray-700">{{ product.name }}</span>
+    </nav>
+
+    <!-- Product Detail Card -->
+    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 p-8">
+            <!-- Product Image -->
+            <div class="space-y-4">
+                <div class="relative aspect-square bg-gray-200 rounded-xl overflow-hidden">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                             class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-400 via-purple-500 to-pink-500">
+                            <i class="fas fa-box text-white text-9xl opacity-80"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Stock Badge -->
+                    <div class="absolute top-4 right-4">
+                        <span class="px-5 py-3 rounded-full text-sm font-bold shadow-2xl backdrop-blur-sm
+                            {% if product.stock > 10 %}bg-green-500 text-white
+                            {% elif product.stock > 0 %}bg-yellow-500 text-white
+                            {% else %}bg-red-500 text-white{% endif %}">
+                            {% if product.stock > 0 %}
+                                <i class="fas fa-check-circle mr-1"></i> Stok: {{ product.stock }}
+                            {% else %}
+                                <i class="fas fa-times-circle mr-1"></i> Stok Habis
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Info -->
+            <div class="flex flex-col">
+                <!-- Category Badge -->
+                <div class="mb-4">
+                    <span class="px-4 py-2 rounded-full text-sm font-semibold bg-indigo-100 text-indigo-800">
+                        <i class="fas fa-tag mr-1"></i> {{ product.get_category_display }}
+                    </span>
+                </div>
+
+                <!-- Product Name -->
+                <h1 class="text-4xl font-bold text-gray-800 mb-4">{{ product.name }}</h1>
+                
+                <!-- Price -->
+                <div class="mb-6 pb-6 border-b border-gray-200">
+                    <p class="text-sm text-gray-500 mb-2">Harga</p>
+                    <p class="text-5xl font-bold text-indigo-600">Rp {{ product.price|floatformat:0 }}</p>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">
+                        <i class="fas fa-info-circle text-indigo-600 mr-2"></i> Deskripsi Produk
+                    </h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        {{ product.description|default:"Tidak ada deskripsi tersedia untuk produk ini." }}
+                    </p>
+                </div>
+
+                <!-- Product Details -->
+                <div class="bg-gray-50 rounded-xl p-6 mb-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">
+                        <i class="fas fa-list text-indigo-600 mr-2"></i> Detail Produk
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Kategori:</span>
+                            <span class="font-semibold text-gray-800">{{ product.get_category_display }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Stok Tersedia:</span>
+                            <span class="font-semibold {% if product.stock > 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                                {{ product.stock }} unit
+                            </span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Status:</span>
+                            <span class="font-semibold {% if product.is_active %}text-green-600{% else %}text-red-600{% endif %}">
+                                {% if product.is_active %}
+                                    <i class="fas fa-check-circle mr-1"></i> Aktif
+                                {% else %}
+                                    <i class="fas fa-times-circle mr-1"></i> Tidak Aktif
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex gap-3 mt-auto">
+                    {% if user.is_authenticated %}
+                        <!-- Tombol Beli (Semua User) -->
+                        {% if product.stock > 0 %}
+                        <a href="{% url 'transaction:add_to_cart' product.pk %}" 
+                           class="flex-1 bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white text-center py-4 rounded-xl font-bold text-lg transition shadow-lg hover:shadow-2xl flex items-center justify-center gap-2">
+                            <i class="fas fa-cart-plus text-xl"></i>
+                            <span>Tambah ke Keranjang</span>
+                        </a>
+                        {% else %}
+                        <button disabled
+                           class="flex-1 bg-gray-400 text-white text-center py-4 rounded-xl font-bold text-lg cursor-not-allowed flex items-center justify-center gap-2">
+                            <i class="fas fa-times-circle text-xl"></i>
+                            <span>Stok Habis</span>
+                        </button>
+                        {% endif %}
+                        
+                        <!-- Tombol Edit & Delete (HANYA ADMIN) -->
+                        {% if user.profile.role == 'admin' %}
+                        <a href="{% url 'products:edit' product.pk %}" 
+                           class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-4 rounded-xl font-bold transition shadow-lg hover:shadow-2xl flex items-center gap-2">
+                            <i class="fas fa-edit text-xl"></i>
+                            <span class="hidden lg:inline">Edit</span>
+                        </a>
+                        <a href="{% url 'products:delete' product.pk %}" 
+                           onclick="return confirm('Yakin hapus produk {{ product.name }}?')"
+                           class="bg-red-500 hover:bg-red-600 text-white px-6 py-4 rounded-xl font-bold transition shadow-lg hover:shadow-2xl flex items-center gap-2">
+                            <i class="fas fa-trash text-xl"></i>
+                            <span class="hidden lg:inline">Hapus</span>
+                        </a>
+                        {% endif %}
+                    {% else %}
+                        <!-- Tombol Login (Belum Login) -->
+                        <a href="{% url 'accounts:login' %}" 
+                           class="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-center py-4 rounded-xl font-bold text-lg transition shadow-lg hover:shadow-2xl flex items-center justify-center gap-2">
+                            <i class="fas fa-sign-in-alt text-xl"></i>
+                            <span>Login untuk Membeli</span>
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- Back Button -->
+                <a href="{% url 'products:list' %}" 
+                   class="mt-4 text-center text-indigo-600 hover:text-indigo-800 font-semibold py-3 transition">
+                    <i class="fas fa-arrow-left mr-2"></i> Kembali ke Katalog
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

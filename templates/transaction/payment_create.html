@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Input Pembayaran - Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-2xl mx-auto">
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <h1 class="text-3xl font-bold mb-6">
+                <i class="fas fa-money-bill-wave text-green-600"></i> Input Pembayaran
+            </h1>
+
+            <!-- INFO ORDER -->
+            <div class="bg-gray-100 rounded-lg p-6 mb-6">
+                <h2 class="text-xl font-bold mb-4">Order #{{ order.id }} - {{ order.customer_name }}</h2>
+                
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <p class="text-gray-600 text-sm">Total Tagihan</p>
+                        <p class="text-2xl font-bold text-gray-800">Rp {{ order.total_amount|floatformat:0 }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 text-sm">Sudah Dibayar</p>
+                        <p class="text-2xl font-bold text-green-600">Rp {{ order.paid_amount|floatformat:0 }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 text-sm">Sisa Utang</p>
+                        <p class="text-2xl font-bold text-red-600">Rp {{ order.debt_amount|floatformat:0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FORM PEMBAYARAN -->
+            <form method="POST" class="space-y-6">
+                {% csrf_token %}
+
+                <!-- INPUT JUMLAH BAYAR -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-dollar-sign mr-2 text-green-600"></i> Jumlah Pembayaran (Rp)
+                    </label>
+                    <input type="number" 
+                           name="jumlah_bayar" 
+                           class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-green-500 text-lg" 
+                           placeholder="0" 
+                           max="{{ order.debt_amount }}"
+                           step="1"
+                           required>
+                    <p class="text-sm text-gray-500 mt-2">Maksimal: Rp {{ order.debt_amount|floatformat:0 }}</p>
+                </div>
+
+                <!-- INPUT CATATAN -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-sticky-note mr-2 text-blue-600"></i> Catatan (Opsional)
+                    </label>
+                    <textarea name="catatan" 
+                              class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-green-500" 
+                              rows="3"
+                              placeholder="Contoh: Pembayaran cicilan minggu pertama..."></textarea>
+                </div>
+
+                <!-- BUTTONS -->
+                <div class="flex gap-4">
+                    <button type="submit" class="flex-1 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-bold transition shadow-lg">
+                        <i class="fas fa-check-circle mr-2"></i> Bayar Sekarang
+                    </button>
+                    <a href="{% url 'transaction:debt_detail' order.user.id %}" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-bold transition shadow-lg text-center">
+                        <i class="fas fa-arrow-left mr-2"></i> Kembali
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelector('form').addEventListener('submit', function(e) {
+    const jumlah = parseFloat(document.querySelector('input[name="jumlah_bayar"]').value);
+    const max = parseFloat(document.querySelector('input[name="jumlah_bayar"]').getAttribute('max'));
+    
+    if (jumlah <= 0) {
+        e.preventDefault();
+        alert('❌ Jumlah pembayaran harus lebih dari 0!');
+        return;
+    }
+    
+    if (jumlah > max) {
+        e.preventDefault();
+        alert(`❌ Jumlah pembayaran tidak boleh melebihi Rp ${max.toLocaleString('id-ID')}`);
+        return;
+    }
+    
+    if (!confirm(`✅ Konfirmasi pembayaran Rp ${jumlah.toLocaleString('id-ID')}?`)) {
+        e.preventDefault();
+    }
+});
+</script>
+
+{% endblock %}

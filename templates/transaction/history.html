@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Riwayat Transaksi - Koperasi Digital{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-history text-indigo-600"></i> Riwayat Transaksi
+        </h1>
+
+        <!-- Statistik -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Total Transaksi</p>
+                        <p class="text-3xl font-bold text-gray-800">{{ total_orders }}</p>
+                    </div>
+                    <div class="bg-indigo-100 p-4 rounded-full">
+                        <i class="fas fa-receipt text-3xl text-indigo-600"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Total Pengeluaran</p>
+                        <p class="text-3xl font-bold text-green-600">Rp {{ total_spent|floatformat:0 }}</p>
+                    </div>
+                    <div class="bg-green-100 p-4 rounded-full">
+                        <i class="fas fa-money-bill-wave text-3xl text-green-600"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 mb-1">Transaksi Hari Ini</p>
+                        <p class="text-3xl font-bold text-purple-600">{{ orders|length }}</p>
+                    </div>
+                    <div class="bg-purple-100 p-4 rounded-full">
+                        <i class="fas fa-calendar-day text-3xl text-purple-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- List Transaksi -->
+        {% if orders %}
+        <div class="space-y-4">
+            {% for order in orders %}
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition">
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Order #{{ order.id }}</h3>
+                            <p class="text-sm text-gray-600">
+                                <i class="fas fa-calendar mr-1"></i> {{ order.created_at|date:"d M Y, H:i" }}
+                            </p>
+                        </div>
+                        <div>
+                            <span class="px-4 py-2 rounded-full text-sm font-semibold
+                                {% if order.status == 'completed' %}bg-green-100 text-green-800
+                                {% elif order.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {% if order.status == 'completed' %}✅ Selesai
+                                {% elif order.status == 'pending' %}⏳ Pending
+                                {% else %}❌ Dibatalkan{% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <p class="text-sm text-gray-600">Pembeli</p>
+                            <p class="font-semibold text-gray-800">{{ order.customer_name }}</p>
+                            {% if order.customer_class %}
+                                <p class="text-sm text-gray-500">{{ order.customer_class }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600">Metode Pembayaran</p>
+                            <p class="font-semibold text-gray-800">
+                                {% if order.payment_method == 'cash' %}💵 Tunai
+                                {% elif order.payment_method == 'transfer' %}🏦 Transfer Bank
+                                {% else %}📱 E-Wallet{% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-gray-200 pt-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Total Pembayaran</p>
+                                <p class="text-2xl font-bold text-indigo-600">Rp {{ order.total_amount|floatformat:0 }}</p>
+                            </div>
+                            <a href="{% url 'transaction:invoice' order.id %}"
+                               class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-semibold transition">
+                                <i class="fas fa-file-invoice mr-2"></i> Lihat Struk
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="bg-white rounded-xl shadow-lg p-12 text-center">
+            <i class="fas fa-inbox text-gray-300 text-8xl mb-6"></i>
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Belum Ada Transaksi</h2>
+            <p class="text-gray-600 mb-8">Anda belum melakukan transaksi apapun.</p>
+            <a href="{% url 'products:list' %}"
+               class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-lg font-bold text-lg transition">
+                <i class="fas fa-shopping-bag mr-2"></i> Mulai Belanja
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Detail Utang {{ member.get_full_name }} - Admin{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-file-invoice-dollar text-red-600"></i> Detail Utang
+            </h1>
+            <p class="text-gray-600">{{ member.get_full_name }} ({{ member.username }})</p>
+        </div>
+        <a href="{% url 'transaction:debt_list' %}" 
+           class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold transition">
+            <i class="fas fa-arrow-left mr-2"></i> Kembali
+        </a>
+    </div>
+
+    <!-- Member Info Card -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+        <div class="flex items-center gap-6">
+            <div class="bg-gradient-to-br from-indigo-500 to-purple-600 text-white w-20 h-20 rounded-full flex items-center justify-center">
+                <i class="fas fa-user text-4xl"></i>
+            </div>
+            <div class="flex-1">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">{{ member.get_full_name }}</h2>
+                <div class="grid grid-cols-4 gap-4 text-sm">
+                    <div>
+                        <p class="text-gray-500">Member ID:</p>
+                        <p class="font-semibold text-gray-800">{{ member.profile.member_id }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500">Total Utang:</p>
+                        <p class="font-bold text-red-600 text-xl">Rp {{ total_debt|floatformat:0 }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500">Limit Kredit:</p>
+                        <p class="font-semibold text-green-600">Rp {{ member.profile.credit_limit|floatformat:0 }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500">Sisa Limit:</p>
+                        <p class="font-semibold text-blue-600">Rp {{ member.profile.remaining_credit|floatformat:0 }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- List Order Belum Lunas -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="bg-gradient-to-r from-red-600 to-orange-600 text-white p-6">
+            <h2 class="text-2xl font-bold">
+                <i class="fas fa-list mr-2"></i> Order Belum Lunas ({{ orders.count }})
+            </h2>
+        </div>
+
+        <div class="divide-y divide-gray-200">
+            {% for order in orders %}
+            <div class="p-6 hover:bg-gray-50 transition">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-3 mb-2">
+                            <h3 class="text-xl font-bold text-gray-800">Order #{{ order.id }}</h3>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold
+                                {% if order.payment_status == 'unpaid' %}bg-red-100 text-red-800
+                                {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                {% if order.payment_status == 'unpaid' %}Belum Dibayar
+                                {% else %}Dibayar Sebagian{% endif %}
+                            </span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-3">
+                            <i class="fas fa-calendar mr-1"></i> {{ order.created_at|date:"d F Y, H:i" }} WIB
+                        </p>
+
+                        <div class="grid grid-cols-4 gap-4 text-sm bg-gray-50 rounded-lg p-4">
+                            <div>
+                                <p class="text-gray-500 mb-1">Total:</p>
+                                <p class="font-bold text-gray-800">Rp {{ order.total_amount|floatformat:0 }}</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 mb-1">Sudah Dibayar:</p>
+                                <p class="font-bold text-green-600">Rp {{ order.paid_amount|floatformat:0 }}</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 mb-1">Sisa Utang:</p>
+                                <p class="font-bold text-red-600 text-lg">Rp {{ order.debt_amount|floatformat:0 }}</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 mb-1">Items:</p>
+                                <p class="font-bold text-gray-800">{{ order.items.count }} produk</p>
+                            </div>
+                        </div>
+
+                        <!-- Payment History -->
+                        {% if order.payments.exists %}
+                        <div class="mt-4">
+                            <p class="text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-history mr-1"></i> Histori Pembayaran:
+                            </p>
+                            <div class="space-y-2">
+                                {% for payment in order.payments.all %}
+                                <div class="text-sm bg-green-50 border border-green-200 rounded-lg p-3">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-700">
+                                            <i class="fas fa-check-circle text-green-600 mr-1"></i>
+                                            {{ payment.payment_date|date:"d/m/Y H:i" }}
+                                        </span>
+                                        <span class="font-bold text-green-600">Rp {{ payment.amount|floatformat:0 }}</span>
+                                    </div>
+                                    {% if payment.notes %}
+                                    <p class="text-gray-600 text-xs mt-1">{{ payment.notes }}</p>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="ml-6 flex flex-col gap-2">
+                        <a href="{% url 'transaction:payment_create' order.id %}" 
+                           class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition shadow-lg text-center">
+                            <i class="fas fa-money-bill-wave mr-2"></i> Bayar Cicilan
+                        </a>
+                        <a href="{% url 'transaction:invoice' order.id %}" 
+                           class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-semibold transition text-center">
+                            <i class="fas fa-file-invoice mr-2"></i> Lihat Invoice
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="p-12 text-center">
+                <i class="fas fa-check-circle text-green-500 text-6xl mb-4"></i>
+                <h3 class="text-2xl font-bold text-gray-800">Tidak Ada Utang!</h3>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

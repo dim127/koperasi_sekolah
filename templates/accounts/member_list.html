@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Kelola Anggota - Admin{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-8">
+        <h1 class="text-4xl font-bold text-gray-800">
+            <i class="fas fa-users text-indigo-600"></i> Kelola Anggota
+        </h1>
+        <a href="{% url 'accounts:member_create' %}" 
+           class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition">
+            <i class="fas fa-user-plus mr-2"></i> Tambah Anggota
+        </a>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <table class="w-full">
+            <thead class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
+                <tr>
+                    <th class="px-6 py-4 text-left">ID Anggota</th>
+                    <th class="px-6 py-4 text-left">Username</th>
+                    <th class="px-6 py-4 text-left">Nama Lengkap</th>
+                    <th class="px-6 py-4 text-left">Telepon</th>
+                    <th class="px-6 py-4 text-right">Limit Kredit</th>
+                    <th class="px-6 py-4 text-right">Total Utang</th>
+                    <th class="px-6 py-4 text-center">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for member in members %}
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="px-6 py-4 font-semibold text-gray-800">{{ member.member_id }}</td>
+                    <td class="px-6 py-4">{{ member.user.username }}</td>
+                    <td class="px-6 py-4">{{ member.user.get_full_name }}</td>
+                    <td class="px-6 py-4 text-gray-600">{{ member.phone|default:"-" }}</td>
+                    <td class="px-6 py-4 text-right font-semibold text-green-600">
+                        Rp {{ member.credit_limit|floatformat:0 }}
+                    </td>
+                    <td class="px-6 py-4 text-right font-semibold 
+                        {% if member.total_debt > 0 %}text-red-600{% else %}text-gray-400{% endif %}">
+                        Rp {{ member.total_debt|floatformat:0 }}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center justify-center gap-2">
+                            <a href="{% url 'accounts:member_edit' member.user.pk %}" 
+                               class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg transition text-sm">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{% url 'accounts:member_delete' member.user.pk %}" 
+                               onclick="return confirm('Yakin hapus anggota {{ member.user.username }}?')"
+                               class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition text-sm">
+                                <i class="fas fa-trash"></i> Hapus
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="px-6 py-12 text-center text-gray-500">
+                        <i class="fas fa-users text-6xl mb-4 text-gray-300"></i>
+                        <p class="text-xl">Belum ada anggota</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-6">
+        <a href="{% url 'accounts:admin_dashboard' %}" 
+           class="inline-block bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold transition">
+            <i class="fas fa-arrow-left mr-2"></i> Kembali ke Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

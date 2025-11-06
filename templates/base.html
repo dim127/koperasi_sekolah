@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Koperasi Sekolah Digital{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Navbar -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <a href="{% url 'home' %}" class="flex items-center gap-3">
+                    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-2 rounded-lg">
+                        <i class="fas fa-store text-white text-2xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold text-gray-800">Koperasi Digital</span>
+                </a>
+
+                <!-- Menu Navigation -->
+                <div class="hidden md:flex items-center gap-6">
+                    <a href="{% url 'home' %}" class="text-gray-700 hover:text-indigo-600 transition font-medium">
+                        <i class="fas fa-home mr-1"></i> Beranda
+                    </a>
+                    <a href="{% url 'products:list' %}" class="text-gray-700 hover:text-indigo-600 transition font-medium">
+                        <i class="fas fa-shopping-bag mr-1"></i> Produk
+                    </a>
+
+                    {% if user.is_authenticated %}
+                        <!-- Kasir & Riwayat -->
+                        <a href="{% url 'transaction:cart' %}" class="text-gray-700 hover:text-indigo-600 transition font-medium">
+                            <i class="fas fa-cash-register mr-1"></i> Kasir
+                        </a>
+                        <a href="{% url 'transaction:history' %}" class="text-gray-700 hover:text-indigo-600 transition font-medium">
+                            <i class="fas fa-history mr-1"></i> Riwayat
+                        </a>
+                        
+                        <!-- Menu Khusus ADMIN -->
+                        {% if user.profile.role == 'admin' %}
+                        
+                        <a href="{% url 'accounts:admin_dashboard' %}" class="text-gray-700 hover:text-indigo-600 transition font-medium">
+                            <i class="fas fa-tachometer-alt mr-1"></i> Dashboard
+                        </a>
+                        <a href="{% url 'transaction:debt_list' %}" class="text-red-600 hover:text-red-700 transition font-medium">
+                            <i class="fas fa-money-bill-wave mr-1"></i> Kelola Utang
+                        </a>
+                        <a href="{% url 'accounts:financial_report' %}" class="text-green-600 hover:text-green-700 transition font-medium">
+                            <i class="fas fa-chart-line mr-1"></i> Laporan
+                        </a>
+                        {% endif %}
+                        
+                        <!-- Menu Utang ANGGOTA -->
+                        {% if user.profile.role == 'member' and user.profile.total_debt > 0 %}
+                        <a href="{% url 'transaction:my_debt' %}" class="text-red-600 hover:text-red-700 transition font-bold animate-pulse">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> Utang Saya
+                        </a>
+                        {% endif %}
+                        
+                        <!-- User Dropdown -->
+                        <div class="relative" x-data="{ open: false }">
+                            <button @click="open = !open" class="flex items-center gap-2 text-gray-700 hover:text-indigo-600 transition">
+                                <div class="bg-indigo-600 text-white w-8 h-8 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <span class="font-medium">{{ user.username }}</span>
+                                <i class="fas fa-chevron-down text-xs"></i>
+                            </button>
+                            
+                            <div x-show="open" @click.away="open = false" x-transition
+                                 class="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-50">
+                                <div class="px-4 py-2 border-b border-gray-200">
+                                    <p class="text-xs text-gray-500">Login sebagai</p>
+                                    <p class="font-bold text-gray-800">{{ user.get_full_name|default:user.username }}</p>
+                                    <p class="text-xs text-indigo-600">
+                                        {% if user.profile.role == 'admin' %}
+                                            <i class="fas fa-crown"></i> Admin
+                                        {% else %}
+                                            <i class="fas fa-user"></i> Anggota
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                
+                                {% if user.profile.role == 'member' %}
+                                <div class="px-4 py-2 border-b border-gray-200">
+                                    <p class="text-xs text-gray-500">Limit Kredit</p>
+                                    <p class="font-bold text-green-600">Rp {{ user.profile.remaining_credit|floatformat:0 }}</p>
+                                    {% if user.profile.total_debt > 0 %}
+                                    <p class="text-xs text-red-500">
+                                        <i class="fas fa-exclamation-circle mr-1"></i> 
+                                        Utang: Rp {{ user.profile.total_debt|floatformat:0 }}
+                                    </p>
+                                    {% endif %}
+                                </div>
+                                <a href="{% url 'transaction:my_debt' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition">
+                                    <i class="fas fa-wallet mr-2"></i> Lihat Utang
+                                </a>
+                                {% endif %}
+                                
+                                <a href="{% url 'accounts:logout' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition">
+                                    <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg transition font-medium">
+                            <i class="fas fa-sign-in-alt mr-2"></i> Login
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="container mx-auto px-4 mt-4">
+        {% for message in messages %}
+        <div class="bg-{{ message.tags }}-100 border border-{{ message.tags }}-300 text-{{ message.tags }}-800 px-6 py-4 rounded-lg mb-4 shadow-lg flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                {% if message.tags == 'success' %}
+                    <i class="fas fa-check-circle text-2xl"></i>
+                {% elif message.tags == 'error' %}
+                    <i class="fas fa-times-circle text-2xl"></i>
+                {% elif message.tags == 'warning' %}
+                    <i class="fas fa-exclamation-triangle text-2xl"></i>
+                {% else %}
+                    <i class="fas fa-info-circle text-2xl"></i>
+                {% endif %}
+                <span class="font-medium">{{ message }}</span>
+            </div>
+            <button onclick="this.parentElement.remove()" class="text-{{ message.tags }}-600 hover:text-{{ message.tags }}-800">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 min-h-screen">
+        {% block content %}{% endblock %}
+    </main>
+
+    
+</body>
+</html>

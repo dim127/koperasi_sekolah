@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+
+{% block title %}Laporan Keuangan - Admin{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Header dengan Tombol Export -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-chart-line text-green-600"></i> Laporan Keuangan
+            </h1>
+            <p class="text-gray-600">Periode: {{ period_label }}</p>
+        </div>
+        <div class="flex gap-3">
+            <!-- TOMBOL EXPORT EXCEL -->
+            <a href="{% url 'accounts:export_financial_excel' %}?period={{ period }}{% if request.GET.start_date %}&start_date={{ request.GET.start_date }}{% endif %}{% if request.GET.end_date %}&end_date={{ request.GET.end_date }}{% endif %}" 
+               class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition shadow-lg flex items-center gap-2">
+                <i class="fas fa-file-excel text-xl"></i>
+                <span>Export Excel</span>
+            </a>
+            <a href="{% url 'accounts:admin_dashboard' %}" 
+               class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold transition">
+                <i class="fas fa-arrow-left mr-2"></i> Kembali
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Periode -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+        <form method="GET" class="flex flex-wrap gap-4 items-end">
+            <div class="flex gap-2">
+                <a href="?period=today" 
+                   class="px-4 py-2 rounded-lg font-semibold transition
+                   {% if period == 'today' %}bg-indigo-600 text-white{% else %}bg-gray-100 text-gray-700 hover:bg-gray-200{% endif %}">
+                    Hari Ini
+                </a>
+                <a href="?period=week" 
+                   class="px-4 py-2 rounded-lg font-semibold transition
+                   {% if period == 'week' %}bg-indigo-600 text-white{% else %}bg-gray-100 text-gray-700 hover:bg-gray-200{% endif %}">
+                    7 Hari
+                </a>
+                <a href="?period=month" 
+                   class="px-4 py-2 rounded-lg font-semibold transition
+                   {% if period == 'month' %}bg-indigo-600 text-white{% else %}bg-gray-100 text-gray-700 hover:bg-gray-200{% endif %}">
+                    30 Hari
+                </a>
+            </div>
+            
+            <div class="flex gap-2 items-center">
+                <input type="date" name="start_date" value="{{ request.GET.start_date }}" 
+                       class="px-4 py-2 border rounded-lg">
+                <span>-</span>
+                <input type="date" name="end_date" value="{{ request.GET.end_date }}" 
+                       class="px-4 py-2 border rounded-lg">
+                <button type="submit" name="period" value="custom"
+                        class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-semibold transition">
+                    <i class="fas fa-search mr-2"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-gradient-to-br from-green-500 to-green-600 text-white rounded-xl p-6 shadow-lg">
+            <div class="flex items-center justify-between mb-2">
+                <i class="fas fa-money-bill-wave text-3xl opacity-80"></i>
+                <span class="text-sm opacity-80">Lunas</span>
+            </div>
+            <p class="text-3xl font-bold mb-1">Rp {{ total_revenue|floatformat:0 }}</p>
+            <p class="text-sm opacity-80">Total Pendapatan</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-xl p-6 shadow-lg">
+            <div class="flex items-center justify-between mb-2">
+                <i class="fas fa-shopping-cart text-3xl opacity-80"></i>
+                <span class="text-sm opacity-80">Total</span>
+            </div>
+            <p class="text-4xl font-bold mb-1">{{ total_orders }}</p>
+            <p class="text-sm opacity-80">Transaksi</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-red-500 to-red-600 text-white rounded-xl p-6 shadow-lg">
+            <div class="flex items-center justify-between mb-2">
+                <i class="fas fa-exclamation-triangle text-3xl opacity-80"></i>
+                <span class="text-sm opacity-80">Tertunggak</span>
+            </div>
+            <p class="text-3xl font-bold mb-1">Rp {{ total_debt|floatformat:0 }}</p>
+            <p class="text-sm opacity-80">Total Utang</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-xl p-6 shadow-lg">
+            <div class="flex items-center justify-between mb-2">
+                <i class="fas fa-hand-holding-usd text-3xl opacity-80"></i>
+                <span class="text-sm opacity-80">Masuk</span>
+            </div>
+            <p class="text-3xl font-bold mb-1">Rp {{ total_payments|floatformat:0 }}</p>
+            <p class="text-sm opacity-80">Pembayaran Cicilan</p>
+        </div>
+    </div>
+
+    <!-- Metode Pembayaran & Top Produk -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <!-- Metode Pembayaran -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-chart-pie text-indigo-600 mr-2"></i> Transaksi per Metode
+            </h3>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-green-100 text-green-600 w-12 h-12 rounded-full flex items-center justify-center">
+                            <i class="fas fa-money-bill-wave text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-gray-800">Tunai</p>
+                            <p class="text-sm text-gray-600">{{ cash_orders }} transaksi</p>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold text-green-600">
+                        {% if total_orders > 0 %}
+                            {% widthratio cash_orders total_orders 100 %}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-orange-100 text-orange-600 w-12 h-12 rounded-full flex items-center justify-center">
+                            <i class="fas fa-credit-card text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-gray-800">Paylater</p>
+                            <p class="text-sm text-gray-600">{{ paylater_orders }} transaksi</p>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold text-orange-600">
+                        {% if total_orders > 0 %}
+                            {% widthratio paylater_orders total_orders 100 %}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top 5 Produk -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-trophy text-yellow-500 mr-2"></i> Top 5 Produk Terlaris
+            </h3>
+            <div class="space-y-3">
+                {% for item in top_products|slice:":5" %}
+                <div class="flex items-center justify-between border-b border-gray-200 pb-2">
+                    <div>
+                        <p class="font-semibold text-gray-800">{{ item.product__name }}</p>
+                        <p class="text-sm text-gray-600">{{ item.total_qty }} terjual</p>
+                    </div>
+                    <p class="font-bold text-indigo-600">Rp {{ item.total_sales|floatformat:0 }}</p>
+                </div>
+                {% empty %}
+                <p class="text-gray-500 text-center py-4">Belum ada data produk terjual</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaksi Terbaru -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-8">
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6">
+            <h2 class="text-2xl font-bold">
+                <i class="fas fa-list mr-2"></i> Transaksi Terbaru (20 Terakhir)
+            </h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">#ID</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Tanggal</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Pembeli</th>
+                        <th class="px-4 py-3 text-right text-sm font-semibold text-gray-600">Total</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Metode</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for order in recent_orders %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 font-semibold">#{{ order.id }}</td>
+                        <td class="px-4 py-3 text-sm">{{ order.created_at|date:"d/m/Y H:i" }}</td>
+                        <td class="px-4 py-3">{{ order.customer_name }}</td>
+                        <td class="px-4 py-3 text-right font-bold">Rp {{ order.total_amount|floatformat:0 }}</td>
+                        <td class="px-4 py-3">
+                            {% if order.payment_method == 'cash' %}💵 Tunai
+                            {% else %}📱 Paylater{% endif %}
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold
+                                {% if order.payment_status == 'paid' %}bg-green-100 text-green-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {% if order.payment_status == 'paid' %}✅ Lunas{% else %}⏳ Utang{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-4 py-8 text-center text-gray-500">
+                            Tidak ada transaksi dalam periode ini
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pembayaran Cicilan Terbaru -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="bg-gradient-to-r from-green-600 to-teal-600 text-white p-6">
+            <h2 class="text-2xl font-bold">
+                <i class="fas fa-hand-holding-usd mr-2"></i> Pembayaran Cicilan Terbaru (20 Terakhir)
+            </h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Tanggal</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Order ID</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Anggota</th>
+                        <th class="px-4 py-3 text-right text-sm font-semibold text-gray-600">Jumlah</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Catatan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for payment in recent_payments %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 text-sm">{{ payment.payment_date|date:"d/m/Y H:i" }}</td>
+                        <td class="px-4 py-3 font-semibold">#{{ payment.order.id }}</td>
+                        <td class="px-4 py-3">{{ payment.order.user.get_full_name }}</td>
+                        <td class="px-4 py-3 text-right font-bold text-green-600">Rp {{ payment.amount|floatformat:0 }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">{{ payment.notes|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-4 py-8 text-center text-gray-500">
+                            Tidak ada pembayaran cicilan dalam periode ini
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

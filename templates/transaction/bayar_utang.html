@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Bayar Utang {{ member.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-hand-holding-usd"></i> Bayar Utang Akumulatif</h5>
+                </div>
+                
+                <div class="card-body">
+                    <h6 class="mb-3">{{ member.get_full_name }}</h6>
+                    <div class="alert alert-warning">
+                        <strong>Total Hutang Saat Ini:</strong><br>
+                        <h3 class="text-danger">Rp {{ member.profile.total_debt|floatformat:0 }}</h3>
+                    </div>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Jumlah Pembayaran (Rp)</label>
+                            <input type="number" name="jumlah_bayar" class="form-control form-control-lg" 
+                                   placeholder="0" step="1000" max="{{ member.profile.total_debt }}" required>
+                            <small class="text-muted">Maksimal: Rp {{ member.profile.total_debt|floatformat:0 }}</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Catatan (Opsional)</label>
+                            <textarea name="catatan" class="form-control" rows="3" placeholder="Masukkan catatan pembayaran..."></textarea>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check-circle"></i> Bayar Sekarang
+                            </button>
+                            <a href="{% url 'transaction:manage_utang' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Kembali
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

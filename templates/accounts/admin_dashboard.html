@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Admin - Koperasi Digital{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-8">
+        <i class="fas fa-tachometer-alt text-indigo-600"></i> Dashboard Admin
+    </h1>
+
+    <!-- Statistik Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between mb-2">
+                <i class="fas fa-users text-3xl opacity-80"></i>
+                <span class="text-sm opacity-80">Total</span>
+            </div>
+            <p class="text-4xl font-bold mb-1">{{ total_members }}</p>
+            <p class="text-sm opacity-80">Anggota</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between mb-2">
+                <i class="fas fa-shopping-cart text-3xl opacity-80"></i>
+                <span class="text-sm opacity-80">Total</span>
+            </div>
+            <p class="text-4xl font-bold mb-1">{{ total_orders }}</p>
+            <p class="text-sm opacity-80">Transaksi</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between mb-2">
+                <i class="fas fa-money-bill-wave text-3xl opacity-80"></i>
+                <span class="text-sm opacity-80">Pendapatan</span>
+            </div>
+            <p class="text-3xl font-bold mb-1">Rp {{ total_revenue|floatformat:0 }}</p>
+            <p class="text-sm opacity-80">Lunas</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between mb-2">
+                <i class="fas fa-credit-card text-3xl opacity-80"></i>
+                <span class="text-sm opacity-80">Total</span>
+            </div>
+            <p class="text-3xl font-bold mb-1">Rp {{ total_debt|floatformat:0 }}</p>
+            <p class="text-sm opacity-80">Utang</p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <a href="{% url 'accounts:member_create' %}" 
+           class="bg-white hover:bg-gray-50 rounded-xl shadow-lg p-6 transition flex items-center gap-4 group">
+            <div class="bg-indigo-100 group-hover:bg-indigo-200 p-4 rounded-full transition">
+                <i class="fas fa-user-plus text-indigo-600 text-2xl"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-gray-800 text-lg">Tambah Anggota</h3>
+                <p class="text-sm text-gray-600">Buat akun anggota baru</p>
+            </div>
+        </a>
+
+        <a href="{% url 'accounts:member_list' %}" 
+           class="bg-white hover:bg-gray-50 rounded-xl shadow-lg p-6 transition flex items-center gap-4 group">
+            <div class="bg-green-100 group-hover:bg-green-200 p-4 rounded-full transition">
+                <i class="fas fa-users text-green-600 text-2xl"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-gray-800 text-lg">Kelola Anggota</h3>
+                <p class="text-sm text-gray-600">Lihat & edit data anggota</p>
+            </div>
+        </a>
+
+        <a href="{% url 'products:create' %}" 
+           class="bg-white hover:bg-gray-50 rounded-xl shadow-lg p-6 transition flex items-center gap-4 group">
+            <div class="bg-purple-100 group-hover:bg-purple-200 p-4 rounded-full transition">
+                <i class="fas fa-box text-purple-600 text-2xl"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-gray-800 text-lg">Tambah Produk</h3>
+                <p class="text-sm text-gray-600">Kelola stok produk</p>
+            </div>
+        </a>
+
+        <a href="{% url 'transaction:debt_list' %}" 
+           class="bg-white hover:bg-gray-50 rounded-xl shadow-lg p-6 transition flex items-center gap-4 border-2 border-red-200 group">
+            <div class="bg-red-100 group-hover:bg-red-200 p-4 rounded-full transition">
+                <i class="fas fa-money-bill-wave text-red-600 text-2xl"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-gray-800 text-lg">Kelola Utang</h3>
+                <p class="text-sm text-gray-600">Input pembayaran cicilan</p>
+            </div>
+        </a>
+    </div>
+
+    <!-- BARU! Card Laporan Keuangan -->
+    <div class="bg-gradient-to-br from-green-50 to-teal-50 border-2 border-green-200 rounded-xl shadow-lg p-6 mb-8">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="bg-green-100 p-4 rounded-full">
+                    <i class="fas fa-chart-line text-green-600 text-3xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-1">Laporan Keuangan</h3>
+                    <p class="text-gray-600">Lihat laporan harian, mingguan, dan bulanan dengan detail lengkap</p>
+                </div>
+            </div>
+            <a href="{% url 'accounts:financial_report' %}" 
+               class="bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-lg font-bold text-lg transition shadow-lg">
+                <i class="fas fa-file-invoice-dollar mr-2"></i> Lihat Laporan
+            </a>
+        </div>
+    </div>
+
+    <!-- Transaksi Terbaru -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-clock text-indigo-600 mr-2"></i> Transaksi Terbaru
+        </h2>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">#ID</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Pembeli</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Total</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Metode</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Status</th>
+                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Tanggal</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for order in recent_orders %}
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="px-4 py-3 font-semibold text-gray-800">#{{ order.id }}</td>
+                        <td class="px-4 py-3 font-semibold">{{ order.customer_name }}</td>
+                        <td class="px-4 py-3">Rp {{ order.total_amount|floatformat:0 }}</td>
+                        <td class="px-4 py-3">
+                            {% if order.payment_method == 'cash' %}💵 Tunai
+                            {% else %}📱 Paylater{% endif %}
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold
+                                {% if order.payment_status == 'paid' %}bg-green-100 text-green-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {% if order.payment_status == 'paid' %}✅ Lunas{% else %}⏳ Utang{% endif %}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-600">{{ order.created_at|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Anggota dengan Utang -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">
+            <i class="fas fa-exclamation-triangle text-red-600 mr-2"></i> Anggota dengan Utang
+        </h2>
+        <div class="space-y-3">
+            {% for member in members_with_debt %}
+            <div class="flex items-center justify-between border-b border-gray-200 pb-3">
+                <div>
+                    <p class="font-bold text-gray-800">{{ member.user.get_full_name }}</p>
+                    <p class="text-sm text-gray-600">{{ member.user.username }} - {{ member.member_id }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xl font-bold text-red-600">Rp {{ member.total_debt|floatformat:0 }}</p>
+                    <p class="text-xs text-gray-500">Limit: Rp {{ member.credit_limit|floatformat:0 }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-gray-500 text-center py-4">
+                <i class="fas fa-check-circle text-green-500 text-3xl mb-2"></i><br>
+                Tidak ada anggota dengan utang
+            </p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

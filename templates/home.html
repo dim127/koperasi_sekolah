@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Selamat Datang - Kios Pangan Nelita{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="relative bg-gradient-to-br from-green-50 via-white to-blue-50 overflow-hidden">
+    <div class="absolute inset-0 z-0">
+        <div class="absolute top-0 left-0 w-96 h-96 bg-green-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+        <div class="absolute top-0 right-0 w-96 h-96 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-0 left-1/2 w-96 h-96 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000"></div>
+    </div>
+
+    <div class="container mx-auto px-4 py-20 relative z-10">
+        <div class="text-center mb-12">
+            
+            <!-- LOGO SECTION - BARU! -->
+            <div class="flex items-center justify-center gap-12 mb-8">
+                <!-- Logo Koperasi Sekolah -->
+                <div class="text-center group">
+                    <div class="bg-white rounded-2xl shadow-2xl p-6 mb-3 transform group-hover:scale-110 transition duration-300">
+                        <img src="{% static 'images/logo-koperasi.png' %}" alt="Logo Koperasi" class="h-20 w-20 object-contain mx-auto">
+                    </div>
+                    <p class="text-sm font-semibold text-gray-700">Koperasi Sekolah</p>
+                </div>
+
+                <!-- Divider Vertical -->
+                <div class="h-24 w-px bg-gradient-to-b from-transparent via-gray-300 to-transparent"></div>
+
+                <!-- Logo Kampus -->
+                <div class="text-center group">
+                    <div class="bg-white rounded-2xl shadow-2xl p-6 mb-3 transform group-hover:scale-110 transition duration-300">
+                        <img src="{% static 'images/logo-kampus.jpg' %}" alt="Logo Kampus" class="h-20 w-20 object-contain mx-auto">
+                    </div>
+                    <p class="text-sm font-semibold text-gray-700">Universitas Pamulang</p>
+                </div>
+            </div>
+
+            <!-- Welcome Text -->
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-6 bg-gradient-to-r from-green-600 via-blue-600 to-purple-600 bg-clip-text text-transparent animate-pulse">
+                SELAMAT DATANG
+            </h1>
+            <h2 class="text-3xl md:text-5xl font-bold text-gray-800 mb-4 tracking-wide">
+                DI KIOS PANGAN NELITA
+            </h2>
+            <p class="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                Sistem Koperasi Digital Modern untuk Kemudahan Transaksi dan Pengelolaan
+            </p>
+
+            <!-- CTA Buttons -->
+<div class="flex flex-wrap justify-center gap-4 mb-12">
+    {% if user.is_authenticated %}
+        <!-- Jika Admin -->
+        {% if user.profile.role == 'admin' %}
+            <a href="{% url 'accounts:admin_dashboard' %}" 
+               class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-10 py-5 rounded-full font-bold text-lg shadow-2xl transform hover:scale-105 transition duration-300">
+                <i class="fas fa-tachometer-alt mr-2"></i> Dashboard Admin
+            </a>
+            <a href="{% url 'accounts:financial_report' %}" 
+               class="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-10 py-5 rounded-full font-bold text-lg shadow-2xl transform hover:scale-105 transition duration-300">
+                <i class="fas fa-chart-line mr-2"></i> Laporan Keuangan
+            </a>
+        
+        <!-- Jika Anggota: HANYA Tombol Mulai Belanja -->
+        {% else %}
+            <a href="{% url 'products:list' %}" 
+               class="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-10 py-5 rounded-full font-bold text-lg shadow-2xl transform hover:scale-105 transition duration-300">
+                <i class="fas fa-shopping-bag mr-2"></i> Mulai Belanja
+            </a>
+        {% endif %}
+    
+    <!-- Jika Belum Login -->
+    {% else %}
+        <a href="{% url 'accounts:login' %}" 
+           class="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-10 py-5 rounded-full font-bold text-lg shadow-2xl transform hover:scale-105 transition duration-300">
+            <i class="fas fa-sign-in-alt mr-2"></i> Login
+        </a>
+        <a href="{% url 'products:list' %}" 
+           class="bg-white hover:bg-gray-50 text-gray-800 border-2 border-gray-300 px-10 py-5 rounded-full font-bold text-lg shadow-xl transform hover:scale-105 transition duration-300">
+            <i class="fas fa-eye mr-2"></i> Lihat Produk
+        </a>
+    {% endif %}
+</div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="bg-white py-20">
+    <div class="container mx-auto px-4">
+        <h2 class="text-4xl font-bold text-center text-gray-800 mb-4">
+            <i class="fas fa-star text-yellow-500 mr-3"></i> Fitur Unggulan Kami
+        </h2>
+        <p class="text-center text-gray-600 mb-12 text-lg">Sistem modern untuk mengelola produk dan transaksi koperasi sekolah</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Feature 1 -->
+            <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-8 shadow-xl hover:shadow-2xl transform hover:-translate-y-2 transition duration-300">
+                <div class="bg-green-600 text-white w-16 h-16 rounded-full flex items-center justify-center mb-6 mx-auto">
+                    <i class="fas fa-shopping-cart text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Belanja Mudah</h3>
+                <p class="text-gray-600 text-center">
+                    Sistem kasir digital yang cepat dan mudah digunakan untuk transaksi harian
+                </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-8 shadow-xl hover:shadow-2xl transform hover:-translate-y-2 transition duration-300">
+                <div class="bg-blue-600 text-white w-16 h-16 rounded-full flex items-center justify-center mb-6 mx-auto">
+                    <i class="fas fa-credit-card text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Paylater Tersedia</h3>
+                <p class="text-gray-600 text-center">
+                    Kemudahan berbelanja dengan sistem pembayaran cicilan untuk anggota
+                </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-8 shadow-xl hover:shadow-2xl transform hover:-translate-y-2 transition duration-300">
+                <div class="bg-purple-600 text-white w-16 h-16 rounded-full flex items-center justify-center mb-6 mx-auto">
+                    <i class="fas fa-chart-line text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Laporan Lengkap</h3>
+                <p class="text-gray-600 text-center">
+                    Sistem pelaporan keuangan otomatis untuk transparansi dan akuntabilitas
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<div class="bg-gradient-to-br from-green-600 to-teal-600 py-16">
+    <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center text-white mb-12">Data Kios Pangan Nelita</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center text-white">
+            <div class="transform hover:scale-110 transition duration-300">
+                <i class="fas fa-users text-5xl mb-4 opacity-80"></i>
+                <p class="text-5xl font-bold mb-2">{{ total_members|default:0 }}</p>
+                <p class="text-xl opacity-90">Anggota Aktif</p>
+            </div>
+            <div class="transform hover:scale-110 transition duration-300">
+                <i class="fas fa-shopping-bag text-5xl mb-4 opacity-80"></i>
+                <p class="text-5xl font-bold mb-2">{{ total_products|default:0 }}</p>
+                <p class="text-xl opacity-90">Produk Tersedia</p>
+            </div>
+            <div class="transform hover:scale-110 transition duration-300">
+                <i class="fas fa-shopping-cart text-5xl mb-4 opacity-80"></i>
+                <p class="text-5xl font-bold mb-2">{{ total_orders|default:0 }}</p>
+                <p class="text-xl opacity-90">Transaksi</p>
+            </div>
+            <div class="transform hover:scale-110 transition duration-300">
+                <i class="fas fa-star text-5xl mb-4 opacity-80"></i>
+                <p class="text-5xl font-bold mb-2">4.8/5</p>
+                <p class="text-xl opacity-90">Rating Pelayanan</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Product Showcase -->
+<div class="bg-gray-50 py-20">
+    <div class="container mx-auto px-4">
+        <h2 class="text-4xl font-bold text-center text-gray-800 mb-4">
+            <i class="fas fa-fire text-orange-500 mr-3"></i> Produk Terlaris
+        </h2>
+        <p class="text-center text-gray-600 mb-12 text-lg">Produk pilihan favorit pelanggan kami</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            {% for product in featured_products|slice:":4" %}
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transform hover:-translate-y-2 transition duration-300">
+                <div class="h-48 bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+                    {% else %}
+                    <i class="fas fa-box text-white text-6xl"></i>
+                    {% endif %}
+                </div>
+                <div class="p-4">
+                    <h3 class="font-bold text-gray-800 mb-2">{{ product.name }}</h3>
+                    <p class="text-2xl font-bold text-green-600">Rp {{ product.price|floatformat:0 }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-4 text-center py-8 text-gray-500">
+                Produk akan segera hadir
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-8">
+            <a href="{% url 'products:list' %}" 
+               class="inline-block bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-8 py-4 rounded-full font-bold text-lg shadow-xl transform hover:scale-105 transition duration-300">
+                <i class="fas fa-arrow-right mr-2"></i> Lihat Semua Produk
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div class="bg-gradient-to-br from-indigo-600 to-purple-600 py-20">
+    <div class="container mx-auto px-4 text-center">
+        <h2 class="text-4xl font-bold text-white mb-6">
+            Siap Bergabung dengan Kami?
+        </h2>
+        <p class="text-xl text-white opacity-90 mb-8 max-w-2xl mx-auto">
+            Daftarkan diri Anda sekarang dan nikmati kemudahan berbelanja di Kios Pangan Nelita
+        </p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'accounts:register' %}" 
+           class="inline-block bg-white hover:bg-gray-100 text-indigo-600 px-12 py-5 rounded-full font-bold text-xl shadow-2xl transform hover:scale-105 transition duration-300">
+            <i class="fas fa-user-plus mr-2"></i> Daftar Sekarang
+        </a>
+        {% else %}
+        <a href="{% url 'products:list' %}" 
+           class="inline-block bg-white hover:bg-gray-100 text-indigo-600 px-12 py-5 rounded-full font-bold text-xl shadow-2xl transform hover:scale-105 transition duration-300">
+            <i class="fas fa-shopping-bag mr-2"></i> Belanja Sekarang
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Custom Animations -->
+<style>
+@keyframes blob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -50px) scale(1.1); }
+    66% { transform: translate(-20px, 20px) scale(0.9); }
+}
+.animate-blob {
+    animation: blob 7s infinite;
+}
+.animation-delay-2000 {
+    animation-delay: 2s;
+}
+.animation-delay-4000 {
+    animation-delay: 4s;
+}
+</style>
+<!-- Footer - UPDATED WITH LOGO -->
+    <footer class="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <!-- Top Section -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <!-- Koperasi Info -->
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="bg-gradient-to-r from-green-500 to-teal-500 p-2 rounded-lg">
+                            <i class="fas fa-store text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold">Kios Pangan Nelita</h3>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Sistem Koperasi Digital Modern untuk kemudahan transaksi dan pengelolaan koperasi sekolah.
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-lg font-bold mb-4 text-green-400">Menu Cepat</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="{% url 'home' %}" class="text-gray-400 hover:text-green-400 transition"><i class="fas fa-chevron-right mr-2 text-xs"></i>Beranda</a></li>
+                        <li><a href="{% url 'products:list' %}" class="text-gray-400 hover:text-green-400 transition"><i class="fas fa-chevron-right mr-2 text-xs"></i>Produk</a></li>
+                        {% if user.is_authenticated and user.profile.role == 'admin' %}
+                        <li><a href="{% url 'accounts:admin_dashboard' %}" class="text-gray-400 hover:text-green-400 transition"><i class="fas fa-chevron-right mr-2 text-xs"></i>Dashboard Admin</a></li>
+                        <li><a href="{% url 'accounts:financial_report' %}" class="text-gray-400 hover:text-green-400 transition"><i class="fas fa-chevron-right mr-2 text-xs"></i>Laporan Keuangan</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+<div>
+    <h4 class="text-lg font-bold mb-4 text-green-400">Kontak</h4>
+    <ul class="space-y-2 text-sm text-gray-400">
+        <li><i class="fas fa-map-marker-alt mr-2 text-green-400"></i>Jl. Tripraja No.1, RT.003/RW.005, Panunggangan Utara, Kec. Pinang, Kota Tangerang, Banten 15143</li>           
+        <li><i class="fas fa-phone mr-2 text-green-400"></i>(021) 55780074</li>                
+        <li><i class="fas fa-envelope mr-2 text-green-400"></i>info@kiospangannelita.sch.id</li>  
+    </ul>
+</div>
+
+            </div>
+
+            <!-- Divider -->
+            <div class="border-t border-gray-700 my-8"></div>
+
+            <!-- Bottom Section - Copyright & Logos -->
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <!-- Copyright Text -->
+                <div class="text-center md:text-left">
+                    <p class="text-gray-400 text-sm mb-2">
+                        &copy; 2025 <span class="text-green-400 font-semibold">Kios Pangan Nelita</span>. All Rights Reserved.
+                    </p>
+                    <p class="text-gray-500 text-xs">
+                        Dikembangkan dengan <i class="fas fa-heart text-red-500 animate-pulse"></i> untuk Koperasi Sekolah
+                    </p>
+                </div>
+
+                <!-- Logos Section -->
+                <div class="flex items-center gap-6">
+                    <!-- Logo Koperasi -->
+                    <div class="text-center group">
+                        <div class="bg-white/10 hover:bg-white/20 rounded-lg p-3 mb-2 transition duration-300 transform group-hover:scale-110">
+                            <img src="{% static 'images/logo-koperasi.png' %}" alt="Logo Koperasi" class="h-12 w-12 object-contain mx-auto">
+                        </div>
+                        <p class="text-xs text-gray-500 group-hover:text-green-400 transition">Koperasi Sekolah</p>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="h-16 w-px bg-gray-700"></div>
+
+                    <!-- Logo Kampus -->
+                        <div class="text-center group">
+                            <div class="bg-white/10 hover:bg-white/20 rounded-lg p-3 mb-2 transition duration-300 transform group-hover:scale-110">
+                                <img src="{% static 'images/logo-kampus.jpg' %}" alt="Logo Kampus" class="h-12 w-12 object-contain mx-auto">
+                            </div>
+                            <p class="text-xs text-gray-500 group-hover:text-blue-400 transition">Universitas Pamulang</p>  
+                        </div>
+
+                        <p class="text-xs text-gray-500 group-hover:text-blue-400 transition">Universitas Pamulang</p>
+                    </div>
+                </div>
+
+                <!-- Developer Credit -->
+<div class="text-center md:text-right">
+    <p class="text-gray-500 text-xs mb-1">Developed by</p>
+    <p class="text-green-400 font-semibold">Universitas Pamulang</p>   
+              
+</div>
+
+
+            </div>
+        </div>
+    </footer>
+{% endblock %}

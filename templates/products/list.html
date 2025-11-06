@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Daftar Produk - Koperasi Digital{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold text-gray-800 mb-2">
+            <i class="fas fa-shopping-bag text-indigo-600 mr-3"></i>
+            Daftar Produk
+        </h1>
+        <p class="text-gray-600">Temukan produk terbaik di koperasi kami</p>
+    </div>
+
+    <!-- ADVANCED SEARCH BAR -->
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+        <form method="GET" action="{% url 'products:list' %}" id="searchForm">
+            
+            <!-- Search Input Row -->
+            <div class="flex flex-wrap gap-4 mb-4">
+                <!-- Search Input -->
+                <div class="flex-1 min-w-[300px] relative">
+                    <div class="relative">
+                        <input type="text" 
+                               name="q" 
+                               id="liveSearchInput"
+                               value="{{ request.GET.q }}"
+                               placeholder="🔍 Ketik nama produk (pisahkan dengan spasi untuk multi-keyword)..." 
+                               class="w-full pl-12 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 transition">
+                        <i class="fas fa-search absolute left-4 top-4 text-gray-400"></i>
+                        <i class="fas fa-spinner fa-spin absolute right-4 top-4 text-indigo-500" id="searchSpinner" style="display: none;"></i>
+                    </div>
+                    
+                    <div id="autocompleteResults" 
+                         class="absolute z-50 w-full mt-2 bg-white border border-gray-300 rounded-lg shadow-xl max-h-96 overflow-y-auto"
+                         style="display: none;">
+                    </div>
+                </div>
+
+                <!-- Search Mode -->
+                <div class="min-w-[150px]">
+                    <select name="mode" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 transition">
+                        <option value="contains" {% if search_mode == 'contains' %}selected{% endif %}>Mengandung</option>
+                        <option value="exact" {% if search_mode == 'exact' %}selected{% endif %}>Persis</option>
+                        <option value="startswith" {% if search_mode == 'startswith' %}selected{% endif %}>Dimulai Dengan</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Filters Row -->
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+                <!-- Category -->
+                <div>
+                    <select name="category" 
+                            id="categoryFilter"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 transition">
+                        <option value="">Semua Kategori</option>
+                        {% for value, label in categories %}
+                        <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Min Price -->
+                <div>
+                    <input type="number" 
+                           name="min_price" 
+                           value="{{ min_price }}"
+                           placeholder="Harga Min" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 transition">
+                </div>
+
+                <!-- Max Price -->
+                <div>
+                    <input type="number" 
+                           name="max_price" 
+                           value="{{ max_price }}"
+                           placeholder="Harga Max" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 transition">
+                </div>
+
+                <!-- Stock Filter -->
+                <div>
+                    <select name="stock" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 transition">
+                        <option value="">Semua Stok</option>
+                        <option value="available" {% if stock_filter == 'available' %}selected{% endif %}>Tersedia</option>
+                        <option value="low" {% if stock_filter == 'low' %}selected{% endif %}>Stok Rendah</option>
+                        <option value="out" {% if stock_filter == 'out' %}selected{% endif %}>Habis</option>
+                    </select>
+                </div>
+
+                <!-- Sort -->
+                <div>
+                    <select name="sort" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 transition">
+                        <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Nama A-Z</option>
+                        <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Harga Terendah</option>
+                        <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Harga Tertinggi</option>
+                        <option value="stock_low" {% if sort_by == 'stock_low' %}selected{% endif %}>Stok Sedikit</option>
+                        <option value="stock_high" {% if sort_by == 'stock_high' %}selected{% endif %}>Stok Banyak</option>
+                        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Terbaru</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+                <button type="submit" 
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-semibold transition shadow-md">
+                    <i class="fas fa-search mr-2"></i> Cari
+                </button>
+                <a href="{% url 'products:list' %}" 
+                   class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold transition shadow-md">
+                    <i class="fas fa-redo mr-2"></i> Reset Filter
+                </a>
+            </div>
+        </form>
+
+        <!-- Search Result Count -->
+        {% if request.GET.q or selected_category or min_price or max_price or stock_filter %}
+        <div class="mt-4 px-4 py-3 bg-indigo-50 border-l-4 border-indigo-500 text-indigo-700 rounded flex items-center justify-between">
+            <span>
+                <i class="fas fa-filter mr-2"></i>
+                <strong>Filter aktif</strong>
+            </span>
+            <span class="font-bold text-lg">{{ products.count }} produk ditemukan</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Products or Empty State -->
+    {% if not products %}
+    <div class="bg-white rounded-lg shadow-lg p-12 text-center">
+        <i class="fas fa-box-open text-gray-300 text-8xl mb-6"></i>
+        <h3 class="text-2xl font-bold text-gray-600 mb-2">Produk Tidak Ditemukan</h3>
+        <p class="text-gray-500 mb-6">Coba ubah filter pencarian Anda</p>
+        <a href="{% url 'products:list' %}" 
+           class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-lg font-semibold transition shadow-md">
+            <i class="fas fa-arrow-left mr-2"></i> Reset Filter
+        </a>
+    </div>
+    {% else %}
+    
+    <div class="mb-6 flex items-center justify-between">
+        <div class="text-gray-600">
+            <i class="fas fa-box mr-2"></i>
+            Total: <strong class="text-indigo-600 text-lg">{{ products.count }}</strong> produk
+        </div>
+        {% if user.is_authenticated and user.profile.role == 'admin' %}
+        <a href="{% url 'products:create' %}" 
+           class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-semibold transition shadow-md">
+            <i class="fas fa-plus mr-2"></i> Tambah Produk
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {% for product in products %}
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition duration-300 transform hover:-translate-y-2">
+            
+            <div class="h-48 bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center relative">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="h-full w-full object-cover">
+                {% else %}
+                <i class="fas fa-box text-6xl text-indigo-300"></i>
+                {% endif %}
+                
+                {% if product.stock == 0 %}
+                <div class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">HABIS</div>
+                {% elif product.stock < 10 %}
+                <div class="absolute top-2 right-2 bg-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">TERBATAS</div>
+                {% endif %}
+            </div>
+
+            <div class="p-4">
+                <h3 class="text-lg font-bold text-gray-800 mb-2 truncate" title="{{ product.name }}">{{ product.name }}</h3>
+                
+                <span class="inline-block px-3 py-1 bg-indigo-100 text-indigo-600 text-xs font-semibold rounded-full mb-3">
+                    <i class="fas fa-tag mr-1"></i> {{ product.get_category_display }}
+                </span>
+                
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <p class="text-xs text-gray-500">Harga</p>
+                        <p class="text-2xl font-bold text-indigo-600">Rp {{ product.price|floatformat:0 }}</p>
+                    </div>
+                </div>
+
+                <div class="mb-4 pb-4 border-b border-gray-200">
+                    {% if product.stock > 10 %}
+                    <span class="text-sm text-green-600 font-semibold">
+                        <i class="fas fa-check-circle mr-1"></i> Stok: {{ product.stock }}
+                    </span>
+                    {% elif product.stock > 0 %}
+                    <span class="text-sm text-orange-600 font-semibold">
+                        <i class="fas fa-exclamation-circle mr-1"></i> Stok: {{ product.stock }}
+                    </span>
+                    {% else %}
+                    <span class="text-sm text-red-600 font-semibold">
+                        <i class="fas fa-times-circle mr-1"></i> Stok Habis
+                    </span>
+                    {% endif %}
+                </div>
+
+                <div class="flex gap-2">
+                    <a href="{% url 'products:detail' product.pk %}" 
+                       class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-semibold text-center transition">
+                        <i class="fas fa-eye mr-1"></i> Detail
+                    </a>
+                    
+                    {% if user.is_authenticated and product.stock > 0 %}
+                    <form method="POST" action="{% url 'transaction:add_to_cart' product.id %}" class="flex-1">
+                        {% csrf_token %}
+                        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg font-semibold transition">
+                            <i class="fas fa-cart-plus mr-1"></i> Beli
+                        </button>
+                    </form>
+                    {% elif not user.is_authenticated %}
+                    <a href="{% url 'accounts:login' %}" 
+                       class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-lg font-semibold text-center transition">
+                        <i class="fas fa-sign-in-alt mr-1"></i> Login
+                    </a>
+                    {% endif %}
+                </div>
+
+                {% if user.is_authenticated and user.profile.role == 'admin' %}
+                <div class="mt-3 pt-3 border-t border-gray-200 flex gap-2">
+                    <a href="{% url 'products:edit' product.pk %}" 
+                       class="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white py-1 px-3 rounded text-sm font-semibold text-center transition">
+                        <i class="fas fa-edit mr-1"></i> Edit
+                    </a>
+                    <a href="{% url 'products:delete' product.pk %}" 
+                       class="flex-1 bg-red-500 hover:bg-red-600 text-white py-1 px-3 rounded text-sm font-semibold text-center transition"
+                       onclick="return confirm('Yakin hapus {{ product.name }}?')">
+                        <i class="fas fa-trash mr-1"></i> Hapus
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('liveSearchInput');
+    const autocompleteDiv = document.getElementById('autocompleteResults');
+    const searchSpinner = document.getElementById('searchSpinner');
+    const categoryFilter = document.getElementById('categoryFilter');
+    let searchTimeout;
+
+    searchInput.addEventListener('input', function() {
+        const query = this.value.trim();
+        clearTimeout(searchTimeout);
+        
+        if (query.length < 2) {
+            autocompleteDiv.style.display = 'none';
+            searchSpinner.style.display = 'none';
+            return;
+        }
+        
+        searchSpinner.style.display = 'block';
+        searchTimeout = setTimeout(() => {
+            performSearch(query);
+        }, 300);
+    });
+
+    function performSearch(query) {
+        const category = categoryFilter.value;
+        const url = `/products/?q=${encodeURIComponent(query)}&category=${category}`;
+        
+        fetch(url, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            searchSpinner.style.display = 'none';
+            displayResults(data.products);
+        })
+        .catch(error => {
+            console.error('Search error:', error);
+            searchSpinner.style.display = 'none';
+        });
+    }
+
+    function displayResults(products) {
+        if (products.length === 0) {
+            autocompleteDiv.innerHTML = `
+                <div class="p-4 text-center text-gray-500">
+                    <i class="fas fa-search mr-2"></i>
+                    Tidak ada produk ditemukan
+                </div>
+            `;
+            autocompleteDiv.style.display = 'block';
+            return;
+        }
+
+        let html = '';
+        products.forEach(product => {
+            const stockBadge = product.stock > 0 
+                ? `<span class="text-green-600 text-xs"><i class="fas fa-check-circle"></i> Stok: ${product.stock}</span>`
+                : `<span class="text-red-600 text-xs"><i class="fas fa-times-circle"></i> Habis</span>`;
+            
+            html += `
+                <a href="/products/${product.id}/" 
+                   class="flex items-center gap-4 p-3 hover:bg-gray-50 border-b border-gray-100 transition">
+                    <div class="w-16 h-16 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                        ${product.image 
+                            ? `<img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover rounded-lg">`
+                            : `<i class="fas fa-box text-2xl text-indigo-300"></i>`
+                        }
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-semibold text-gray-800 truncate">${product.name}</h4>
+                        <p class="text-sm text-gray-500">${product.category_display}</p>
+                        <div class="flex items-center justify-between mt-1">
+                            <span class="text-indigo-600 font-bold">Rp ${product.price}</span>
+                            ${stockBadge}
+                        </div>
+                    </div>
+                </a>
+            `;
+        });
+
+        autocompleteDiv.innerHTML = html;
+        autocompleteDiv.style.display = 'block';
+    }
+
+    document.addEventListener('click', function(e) {
+        if (!searchInput.contains(e.target) && !autocompleteDiv.contains(e.target)) {
+            autocompleteDiv.style.display = 'none';
+        }
+    });
+});
+</script>
+
+{% endblock %}

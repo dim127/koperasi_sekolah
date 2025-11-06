@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register - Koperasi Digital{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+    <div class="bg-white rounded-2xl shadow-xl p-8">
+        <div class="text-center mb-8">
+            <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-user-plus text-purple-600 text-2xl"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-800">Register</h2>
+            <p class="text-gray-600 mt-2">Buat akun baru</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form|crispy }}
+            
+            <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 rounded-lg transition mt-4">
+                <i class="fas fa-user-plus mr-2"></i> Register
+            </button>
+        </form>
+
+        <p class="text-center text-gray-600 mt-6">
+            Sudah punya akun? 
+            <a href="{% url 'accounts:login' %}" class="text-purple-600 hover:text-purple-800 font-semibold">
+                Login di sini
+            </a>
+        </p>
+    </div>
+</div>
+{% endblock %}
